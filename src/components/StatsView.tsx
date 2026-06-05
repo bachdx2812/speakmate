@@ -90,14 +90,6 @@ interface HeatmapProps {
 }
 
 function ActivityHeatmap({ daily }: HeatmapProps) {
-  const [tooltip, setTooltip] = useState<{
-    date: string;
-    count: number;
-    avgScore: number;
-    x: number;
-    y: number;
-  } | null>(null);
-
   const dailyMap = new Map<string, DailyStat>();
   for (const d of daily) {
     dailyMap.set(d.date, d);
@@ -116,7 +108,7 @@ function ActivityHeatmap({ daily }: HeatmapProps) {
 
   return (
     <div className="heatmap-wrap">
-      <div className="heatmap-scroll" style={{ position: "relative" }}>
+      <div className="heatmap-scroll">
         <svg
           width={totalW}
           height={totalH + 20}
@@ -138,7 +130,7 @@ function ActivityHeatmap({ daily }: HeatmapProps) {
             </text>
           ))}
 
-          {/* Cells */}
+          {/* Cells — native <title> provides OS tooltip, no clipping issues */}
           {grid.map((week, wi) =>
             week.map((dateStr, di) => {
               if (!dateStr) return null;
@@ -147,6 +139,9 @@ function ActivityHeatmap({ daily }: HeatmapProps) {
               const opacity = heatmapOpacity(count, maxCount);
               const cx = LABEL_W + wi * (CELL + GAP);
               const cy = di * (CELL + GAP);
+              const titleText = count > 0
+                ? `${dateStr} · ${count} session${count !== 1 ? "s" : ""} · avg ${Math.round(stat?.avgScore ?? 0)}`
+                : dateStr;
 
               return (
                 <rect
@@ -160,59 +155,11 @@ function ActivityHeatmap({ daily }: HeatmapProps) {
                   fill={count > 0 ? "var(--color-accent)" : "var(--color-border)"}
                   fillOpacity={count > 0 ? opacity : 1}
                   style={{ cursor: count > 0 ? "pointer" : "default" }}
-                  onMouseEnter={(e) => {
-                    const rect = (
-                      e.currentTarget.closest("svg") as SVGSVGElement
-                    ).getBoundingClientRect();
-                    setTooltip({
-                      date: dateStr,
-                      count,
-                      avgScore: stat?.avgScore ?? 0,
-                      x: cx + CELL / 2,
-                      y: cy,
-                    });
-                    void rect; // suppress unused warning
-                  }}
-                  onMouseLeave={() => setTooltip(null)}
-                />
+                >
+                  <title>{titleText}</title>
+                </rect>
               );
             })
-          )}
-
-          {/* Tooltip */}
-          {tooltip && tooltip.count > 0 && (
-            <g>
-              <rect
-                x={tooltip.x - 52}
-                y={tooltip.y - 38}
-                width={104}
-                height={32}
-                rx={6}
-                fill="var(--color-text-primary)"
-                opacity={0.92}
-              />
-              <text
-                x={tooltip.x}
-                y={tooltip.y - 22}
-                textAnchor="middle"
-                fontSize={9}
-                fill="var(--color-text-on-accent)"
-                fontFamily="var(--font-body)"
-              >
-                {tooltip.date}
-              </text>
-              <text
-                x={tooltip.x}
-                y={tooltip.y - 11}
-                textAnchor="middle"
-                fontSize={9}
-                fill="var(--color-text-on-accent)"
-                fontFamily="var(--font-body)"
-              >
-                {tooltip.count} session{tooltip.count !== 1 ? "s" : ""} · avg{" "}
-                {Math.round(tooltip.avgScore)}
-              </text>
-            </g>
           )}
         </svg>
       </div>

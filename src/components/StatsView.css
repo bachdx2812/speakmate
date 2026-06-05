@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
-  max-width: 680px;
+  max-width: 980px;
   width: 100%;
 }
 
@@ -27,14 +27,9 @@
 /* ── Stat cards grid ────────────────────────────────────────────────────── */
 .stats-cards-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* At 980px wide, 5 cards fill nicely; auto-fit collapses gracefully */
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--sp-3);
-}
-
-@media (max-width: 600px) {
-  .stats-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 .stats-card {
@@ -312,31 +307,4 @@
   line-height: 1.4;
 }
 
-/* Badge variants — referenced from StatsView attempt rows */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  padding: 3px var(--sp-2);
-  border-radius: var(--radius-full);
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.badge--green {
-  background: var(--color-success-subtle);
-  color: var(--color-score-green);
-}
-
-.badge--amber {
-  background: var(--color-accent-subtle);
-  color: var(--color-score-amber);
-}
-
-.badge--red {
-  background: var(--color-danger-subtle);
-  color: var(--color-score-red);
-}
+/* .badge / .badge--green / .badge--amber / .badge--red are defined in globals.css */

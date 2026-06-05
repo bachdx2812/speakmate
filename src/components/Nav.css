@@ -59,6 +59,10 @@
   color: var(--color-text-primary);
 }
 
+.nav-item:active {
+  opacity: 0.75;
+}
+
 /* Active: accentSoft pill + coral text */
 .nav-item--active {
   background: var(--color-accent-subtle);

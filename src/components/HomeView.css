@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
-  max-width: 680px;
+  max-width: 880px;
   width: 100%;
 }
 
@@ -123,7 +123,8 @@
 /* ── Mode cards grid ────────────────────────────────────────────────────── */
 .home-modes-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* At 880px, 2 columns (≥400px each) fill nicely with room to breathe */
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
   gap: var(--sp-3);
 }
 
@@ -306,31 +307,4 @@
   max-width: 300px;
 }
 
-/* Badge variants — shared with HistoryView */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  padding: 3px var(--sp-2);
-  border-radius: var(--radius-full);
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.badge--green {
-  background: var(--color-success-subtle);
-  color: var(--color-score-green);
-}
-
-.badge--amber {
-  background: var(--color-accent-subtle);
-  color: var(--color-score-amber);
-}
-
-.badge--red {
-  background: var(--color-danger-subtle);
-  color: var(--color-score-red);
-}
+/* .badge / .badge--green / .badge--amber / .badge--red are defined in globals.css */
