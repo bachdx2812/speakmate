@@ -1,27 +1,32 @@
-# SpeakMate
+# SpeakMate 🎙️
 
-Speak. Score. Improve. A native macOS app for practising **spoken English and Japanese**.
+Practice **spoken English & Japanese** on your Mac. An AI gives you a sentence, reads it aloud in a native voice, then you read it back and get **per-word pronunciation scoring** — with instant replay so you can hear yourself.
 
-Press record, answer an AI-generated prompt, and get scored on **pronunciation** (Azure Speech) and **grammar / word choice** (Claude) — with a corrected sentence and a re-record loop to beat your last score. Every attempt is saved locally so you can watch your progress.
+> Native macOS app (Tauri). Installs via Homebrew — no App Store.
 
-> Built with Tauri (Rust core + web UI). Distributed via Homebrew — no App Store.
+## How it works
 
-## Features
+1. **Get a sentence** — AI generates a short, level-appropriate sentence to read.
+2. **Hear the model** — a native voice reads it aloud (auto-plays; tap 🔊 to repeat).
+3. **Read it aloud** — press record; a live meter shows your mic is picking you up.
+4. **Get scored** — Azure rates your pronunciation (accuracy, fluency, + prosody for English) and colors each word green→red so you see exactly what to fix.
+5. **Replay & retry** — ▶ play your own recording, then re-record to beat your score. Every attempt is saved to local history.
 
-- **Free-speech practice** — the app generates a topic; you speak ~20s about it.
-- **Pronunciation scoring** — Azure unscripted assessment: accuracy, fluency, per-word coloring (+ prosody for English).
-- **Grammar coaching** — Claude rates grammar, lists fixes, and rewrites your sentence naturally.
-- **Re-record loop** — same topic, try again, see the delta.
-- **Progress tracking** — local SQLite history + a trend chart.
-- **English (en-US) and Japanese (ja-JP)**, beginner → advanced.
-- **Your keys, your machine** — your Azure key lives in a local file on this Mac; history stays local.
+English (en-US) and Japanese (ja-JP), beginner → advanced.
 
-## Requirements
+## Before you install (you'll need these)
 
-- macOS 11 (Big Sur) or newer.
-- A microphone (you'll be asked to grant permission on first record).
-- An **Azure Speech** resource (key + region) — for pronunciation assessment.
-- The **Claude CLI** (Claude Code) installed locally — no API key needed for topics + grammar feedback.
+SpeakMate uses your **own** cloud keys — nothing is shared through a server, so each person needs:
+
+| Need | Why | Cost |
+|------|-----|------|
+| **Apple Silicon Mac** (M1+), macOS 11+ | the build is `aarch64` | — |
+| **Azure Speech** resource (key + region) | pronunciation scoring + the model voice | free tier (F0) is plenty |
+| **Claude CLI** (Claude Code), logged in | generates the sentences | your Claude subscription |
+| A microphone | recording | — |
+
+- Azure Speech key: create a free **Speech** resource at portal.azure.com → copy a **Key** + the **Region** (e.g. `southeastasia`, `eastus`).
+- Claude CLI: install Claude Code and run `claude` once to log in.
 
 ## Install (Homebrew)
 
@@ -30,11 +35,31 @@ brew tap bachdx2812/speakmate
 brew install --cask speakmate
 ```
 
-First launch: open **Settings**, paste your Azure key + region (the Claude CLI needs no key), then go to **Practice**.
+> New Homebrew may warn that the tap isn't "trusted" (it's a personal tap). If the install stops, run:
+> ```sh
+> HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew install --cask speakmate
+> ```
 
-> The app is distributed outside the App Store. If it isn't notarized, the cask
-> strips the Gatekeeper quarantine automatically (`postflight`). If you ever see
-> "app can't be opened", run: `xattr -dr com.apple.quarantine /Applications/SpeakMate.app`
+Update later with `brew upgrade --cask speakmate`. Uninstall with `brew uninstall --cask speakmate`.
+
+## First run
+
+1. Open **SpeakMate** → **Settings**.
+2. Paste your **Azure key** + **region** (region defaults to `southeastasia` — change it to match your resource). The **Claude CLI** is auto-detected (shows ✓).
+3. Go to **Practice** → pick language + level → **Get sentence**.
+4. Grant **microphone** access when asked (first record).
+
+## Troubleshooting
+
+- **"SpeakMate can't be opened"** — the cask auto-strips the Gatekeeper flag; if it still complains: `xattr -dr com.apple.quarantine /Applications/SpeakMate.app`
+- **"Microphone captured only silence"** — enable SpeakMate in System Settings › Privacy & Security › Microphone, then relaunch.
+- **Azure error / no score** — check the **region** matches your Speech resource exactly (lowercase, no spaces).
+- **Claude CLI shows ✗** — install Claude Code and run `claude` once to sign in.
+
+## Privacy
+
+- Your Azure key is stored in a local file (`secrets.json`, `0600`) in the app-data folder — on-device, never synced.
+- Audio goes to **Azure** (scoring + voice); the sentence text goes to **Claude** via the local CLI. Practice history is a local SQLite file under `~/Library/Application Support/com.macos.speakmate`. Nothing else leaves your Mac.
 
 ## Build from source
 
@@ -42,32 +67,23 @@ First launch: open **Settings**, paste your Azure key + region (the Claude CLI n
 git clone https://github.com/bachdx2812/speakmate
 cd speakmate
 pnpm install
-pnpm tauri dev        # run locally
-./scripts/release.sh  # build .app + .dmg and print cask values
+pnpm tauri dev          # run locally
+./scripts/release.sh    # build .app + .dmg, print cask values
 ```
 
 Toolchain: Node + pnpm, Rust (stable), Xcode command-line tools, `tauri-cli` v2.
 
-## How it works
+## Architecture
 
 ```
-React UI  ──record──►  Rust core (Tauri)
-Practice/             cpal capture → WAV 16k mono
-History/   ──score──►        ├─► Azure Speech REST (unscripted pron. assessment) → scores
-Settings                     └─► Claude CLI (topic + grammar / correction)      → text
-          ◄─results──   combine → ScoreResult → SQLite history   (local file holds Azure key)
+React UI ──►  Rust core (Tauri)
+              cpal mic capture → WAV 16k mono
+ Practice ──►   ├─► Claude CLI            → sentence to read
+              │ ├─► Azure TTS             → native model voice (MP3)
+              │ └─► Azure Speech REST     → scripted pronunciation scores
+          ◄──   combine → ScoreResult → SQLite history   (Azure key in a local 0600 file)
 ```
-
-- **Pronunciation:** audio is POSTed to Azure's short-audio conversation endpoint with a base64 `Pronunciation-Assessment` header (no reference text = unscripted). English returns prosody; Japanese returns accuracy + fluency (prosody is English-only on Azure).
-- **Grammar:** the recognized transcript + topic go to your local Claude CLI, which returns a grammar score, a list of corrections, and a rewritten sentence.
-- **Recording cap:** ~28s (Azure short-audio REST limit is 30s).
-
-## Privacy
-
-- Your Azure key is stored in a local file (`secrets.json`, 0600) under the app data folder — on-device, never synced.
-- Audio is sent to **Azure**; transcript text is sent to **Claude** via the local CLI. Nothing else leaves your machine.
-- Practice history is a local SQLite file under `~/Library/Application Support/com.macos.speakmate`.
 
 ## License
 
-MIT (or your choice).
+MIT.
