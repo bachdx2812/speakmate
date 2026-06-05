@@ -1,0 +1,132 @@
+.record-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.record-button-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-progress-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.record-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  position: relative;
+  z-index: 1;
+}
+
+.record-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.record-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Idle state */
+.record-btn--idle {
+  background: var(--color-record-idle);
+  box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+}
+
+.record-btn--idle:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 59, 48, 0.45);
+}
+
+/* Recording state — pulsing ring */
+.record-btn--recording {
+  background: var(--color-record-active);
+  box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5);
+  animation: record-pulse 1.4s ease-in-out infinite;
+}
+
+/* Processing state */
+.record-btn--processing {
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border-strong);
+}
+
+.record-btn-icon {
+  font-size: 24px;
+  color: #fff;
+  line-height: 1;
+}
+
+.record-btn-icon--stop {
+  font-size: 18px;
+}
+
+/* Spinner */
+.record-btn-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--color-border-strong);
+  border-top-color: var(--color-accent);
+  border-radius: var(--radius-full);
+  animation: spin 700ms linear infinite;
+}
+
+/* Status text */
+.record-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.record-status-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.record-status-text--live {
+  color: var(--color-record-active);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-status-remaining {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes record-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(255, 59, 48, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

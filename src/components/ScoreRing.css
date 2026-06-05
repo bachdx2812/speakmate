@@ -1,0 +1,50 @@
+.score-ring-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.score-ring-wrapper svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.score-ring-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.score-ring-value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.score-ring-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.score-ring-delta {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.score-ring-delta--up {
+  color: var(--color-score-green);
+}
+
+.score-ring-delta--down {
+  color: var(--color-score-red);
+}

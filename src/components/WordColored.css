@@ -1,0 +1,16 @@
+.word-colored {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.word-colored-token {
+  font-weight: 500;
+  cursor: default;
+  border-radius: 3px;
+  padding: 0 1px;
+  transition: opacity var(--transition-fast);
+}
+
+.word-colored-token:hover {
+  opacity: 0.75;
+}

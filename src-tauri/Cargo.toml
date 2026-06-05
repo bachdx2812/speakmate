@@ -1,0 +1,42 @@
+[package]
+name = "speakscore"
+version = "0.1.0"
+description = "Speak. Score. Improve. — English/Japanese speaking practice with Azure pronunciation + OpenAI feedback"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+# The `_lib` suffix keeps the lib name unique from the bin name (Windows linker issue).
+name = "speakscore_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# HTTP for Azure Speech REST + OpenAI
+reqwest = { version = "0.12", features = ["json"] }
+
+# Audio capture + WAV encoding
+cpal = "0.15"
+hound = "3"
+
+# Local history
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Misc
+base64 = "0.22"
+thiserror = "1"
+chrono = { version = "0.4", features = ["serde"] }
+
+[dev-dependencies]
+# Mock HTTP for Azure/OpenAI client tests
+wiremock = "0.6"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+# Temporary directories for DB tests
+tempfile = "3"

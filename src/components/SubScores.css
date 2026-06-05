@@ -1,0 +1,42 @@
+.sub-scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sub-score-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.sub-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sub-score-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.sub-score-value {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 28px;
+  text-align: right;
+}
+
+.sub-score-track {
+  height: 5px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.sub-score-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
