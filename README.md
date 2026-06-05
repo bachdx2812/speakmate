@@ -26,7 +26,7 @@ Press record, answer an AI-generated prompt, and get scored on **pronunciation**
 ## Install (Homebrew)
 
 ```sh
-brew tap <your-gh-user>/speakmate
+brew tap bachdx2812/speakmate
 brew install --cask speakmate
 ```
 
@@ -39,7 +39,7 @@ First launch: open **Settings**, paste your Azure key + region (the Claude CLI n
 ## Build from source
 
 ```sh
-git clone https://github.com/<your-gh-user>/speakmate
+git clone https://github.com/bachdx2812/speakmate
 cd speakmate
 pnpm install
 pnpm tauri dev        # run locally

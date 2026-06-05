@@ -52,7 +52,6 @@ export const stopRecording = (): Promise<Recording> => invoke("stop_recording");
 // Runs Azure pronunciation assessment + Claude grammar feedback, returns combined result.
 export const score = (args: {
   language: Language;
-  level: Level;
   topic: string;
   wavBase64: string;
 }): Promise<ScoreResult> => invoke("score", args);

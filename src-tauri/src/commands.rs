@@ -3,9 +3,7 @@
 /// errors as plain strings to the frontend.
 use crate::audio;
 use crate::audio::recorder::RecorderState;
-use crate::audio::wav::{
-    encode_wav_16k_mono, encode_wav_mono, f32_to_i16, resample_linear, to_mono,
-};
+use crate::audio::wav::{encode_wav_16k_mono, f32_to_i16, resample_linear, to_mono};
 use crate::azure;
 use crate::db;
 use crate::error::{AppError, AppResult};
@@ -41,20 +39,6 @@ fn resolve_region(settings: &Settings) -> String {
         "southeastasia".to_string()
     } else {
         r
-    }
-}
-
-/// Append a debug line to a temp log file (and stderr) so record/score failures
-/// can be diagnosed regardless of how the app was launched.
-fn dbg_log(msg: String) {
-    eprintln!("{msg}");
-    use std::io::Write;
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open("/tmp/speakmate-debug.log")
-    {
-        let _ = writeln!(f, "{msg}");
     }
 }
 
@@ -150,13 +134,6 @@ pub fn stop_recording(recorder: tauri::State<'_, RecorderState>) -> AppResult<Re
     let (raw_samples, sample_rate, channels) = audio::stop(&recorder)?;
 
     let peak = raw_samples.iter().fold(0f32, |m, &s| m.max(s.abs()));
-    dbg_log(format!(
-        "[rec] samples={} sample_rate={} channels={} peak={:.4}",
-        raw_samples.len(),
-        sample_rate,
-        channels,
-        peak
-    ));
 
     if raw_samples.is_empty() {
         return Err(AppError::Audio(
@@ -175,20 +152,6 @@ pub fn stop_recording(recorder: tauri::State<'_, RecorderState>) -> AppResult<Re
     let pcm_i16 = f32_to_i16(&resampled);
     let wav_bytes = encode_wav_16k_mono(&pcm_i16)?;
 
-    // DEBUG: dump raw-rate + 16k WAVs so audio quality can be inspected offline.
-    {
-        let raw_i16 = f32_to_i16(&mono);
-        if let Ok(raw_wav) = encode_wav_mono(&raw_i16, sample_rate) {
-            let _ = std::fs::write("/tmp/speakmate-raw.wav", &raw_wav);
-        }
-        let _ = std::fs::write("/tmp/speakmate-16k.wav", &wav_bytes);
-        dbg_log(format!(
-            "[rec] dumped wav raw={}Hz 16k_bytes={}",
-            sample_rate,
-            wav_bytes.len()
-        ));
-    }
-
     let duration_ms = (resampled.len() as u64 * 1000) / 16_000;
     let wav_base64 = STANDARD.encode(&wav_bytes);
 
@@ -202,7 +165,6 @@ pub fn stop_recording(recorder: tauri::State<'_, RecorderState>) -> AppResult<Re
 pub async fn score(
     app: AppHandle,
     language: String,
-    level: String,
     topic: String,
     wav_base64: String,
 ) -> AppResult<ScoreResult> {
@@ -217,19 +179,9 @@ pub async fn score(
         .decode(&wav_base64)
         .map_err(|e| AppError::Audio(format!("base64 decode: {e}")))?;
 
-    dbg_log(format!(
-        "[score] lang={} level={} region='{}' key_len={} wav_bytes={} ref='{}'",
-        language,
-        level,
-        region,
-        azure_key.len(),
-        wav_bytes.len(),
-        topic
-    ));
-
     // Scripted assessment: the learner reads `topic` (the AI-generated sentence),
     // passed as the reference text for accurate recognition + scoring.
-    let (transcript, pron) = match azure::assess_pronunciation(
+    let (transcript, pron) = azure::assess_pronunciation(
         azure::DEFAULT_BASE_URL,
         &region,
         &language,
@@ -237,18 +189,7 @@ pub async fn score(
         &topic,
         &wav_bytes,
     )
-    .await
-    {
-        Ok(v) => v,
-        Err(e) => {
-            dbg_log(format!("[score] AZURE ERROR: {e}"));
-            return Err(e);
-        }
-    };
-    dbg_log(format!(
-        "[score] azure ok: transcript='{}' pron={:.1}",
-        transcript, pron.pronunciation
-    ));
+    .await?;
 
     // Read-aloud mode scores pronunciation only — no grammar/Claude pass needed.
     let combined = pron.pronunciation.round();

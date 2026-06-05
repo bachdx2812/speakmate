@@ -3,20 +3,20 @@
 # Publish this file in a tap repo named `homebrew-speakmate` (or any
 # `homebrew-<name>` repo) under `Casks/speakmate.rb`, then users install with:
 #
-#     brew tap <your-gh-user>/speakmate
+#     brew tap bachdx2812/speakmate
 #     brew install --cask speakmate
 #
 # `scripts/release.sh` builds the .dmg, computes the sha256, and prints the
-# values to paste below (version + sha256). Replace USER with your GitHub user.
+# values to paste below (version + sha256). Owner: bachdx2812.
 
 cask "speakmate" do
   version "0.1.0"
   sha256 "eb0cd46bfcf3b995c56f69fbb0d6e8cd6328b93d73c3bd4ccb79ca75204f0ac2"
 
-  url "https://github.com/USER/speakmate/releases/download/v#{version}/SpeakMate_#{version}_aarch64.dmg"
+  url "https://github.com/bachdx2812/speakmate/releases/download/v#{version}/SpeakMate_#{version}_aarch64.dmg"
   name "SpeakMate"
   desc "English/Japanese speaking practice — Azure pronunciation + Claude grammar scoring"
-  homepage "https://github.com/USER/speakmate"
+  homepage "https://github.com/bachdx2812/speakmate"
 
   depends_on macos: ">= :big_sur"
 

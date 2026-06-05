@@ -108,7 +108,6 @@ export function PracticeView({
       setRecordingWavBase64(recording.wavBase64);
       const scoreResult = await score({
         language: settings.targetLanguage,
-        level: settings.level,
         topic: topic.topic,
         wavBase64: recording.wavBase64,
       });
