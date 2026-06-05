@@ -1,19 +1,25 @@
 import "./Nav.css";
 
-export type NavView = "practice" | "history" | "settings";
+// "practice" is not a nav item — it's launched from Home.
+// Home tab stays highlighted while in practice mode.
+export type NavView = "home" | "practice" | "stats" | "settings";
 
 interface NavProps {
   active: NavView;
   onChange: (view: NavView) => void;
 }
 
+// Nav items exclude "practice" — Home highlights for both home + practice.
 const NAV_ITEMS: { id: NavView; label: string; icon: string }[] = [
-  { id: "practice", label: "Practice", icon: "🎙" },
-  { id: "history", label: "History", icon: "📈" },
+  { id: "home", label: "Home", icon: "🏠" },
+  { id: "stats", label: "Stats", icon: "📈" },
   { id: "settings", label: "Settings", icon: "⚙️" },
 ];
 
 export function Nav({ active, onChange }: NavProps) {
+  // While in practice mode, highlight Home tab
+  const effectiveActive: NavView = active === "practice" ? "home" : active;
+
   return (
     <nav className="nav">
       <div className="nav-logo">
@@ -24,7 +30,7 @@ export function Nav({ active, onChange }: NavProps) {
         {NAV_ITEMS.map((item) => (
           <li key={item.id}>
             <button
-              className={`nav-item${active === item.id ? " nav-item--active" : ""}`}
+              className={`nav-item${effectiveActive === item.id ? " nav-item--active" : ""}`}
               onClick={() => onChange(item.id)}
             >
               <span className="nav-item-icon" aria-hidden="true">

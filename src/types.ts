@@ -3,6 +3,47 @@
 
 export type Language = "en-US" | "ja-JP";
 export type Level = "beginner" | "intermediate" | "advanced";
+export type Mode = "read_aloud" | "free_speech" | "shadowing" | "roleplay";
+
+export interface LanguageStat {
+  language: Language;
+  attempts: number;
+  avgScore: number;
+}
+
+export interface DailyStat {
+  date: string; // "YYYY-MM-DD"
+  count: number;
+  avgScore: number;
+}
+
+// Aggregate progress stats, computed from saved attempts.
+export interface Stats {
+  streakDays: number; // consecutive days (up to today) with >=1 attempt
+  totalAttempts: number;
+  practicedDays: number;
+  avgScore: number;
+  bestScore: number;
+  byLanguage: LanguageStat[];
+  daily: DailyStat[]; // chronological, for a calendar/heatmap + trend
+}
+
+// --- Roleplay mode: multi-turn conversation with an AI partner ---
+export interface RoleplayMessage {
+  role: "ai" | "user";
+  text: string;
+}
+export interface RoleplayOpen {
+  scenario: string; // short context shown to the learner (English)
+  aiLine: string; // AI's opening line, in the target language
+  aiAudioBase64: string; // TTS of aiLine (MP3); "" if TTS failed
+}
+export interface RoleplayReply {
+  userTranscript: string; // what Azure heard the learner say
+  pron: PronScores; // pronunciation score of the learner's turn
+  aiLine: string; // AI's next line, in the target language
+  aiAudioBase64: string;
+}
 
 export interface Settings {
   targetLanguage: Language;
@@ -71,6 +112,7 @@ export interface ScoreResult {
 // A persisted practice attempt.
 export interface Attempt {
   id: number;
+  mode: Mode;
   createdAt: string; // RFC3339
   language: Language;
   level: Level;

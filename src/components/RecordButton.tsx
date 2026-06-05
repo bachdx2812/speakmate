@@ -163,23 +163,15 @@ export function RecordButton({
             <div
               className="record-meter"
               title="Microphone input level"
-              style={{
-                width: 200,
-                height: 8,
-                marginTop: 10,
-                borderRadius: 4,
-                background: "var(--color-border)",
-                overflow: "hidden",
-              }}
             >
               <div
+                className="record-meter-fill"
                 style={{
-                  height: "100%",
                   width: `${Math.min(100, Math.round(level * 180))}%`,
-                  background:
-                    level > 0.5 ? "var(--color-record-active)" : "#34c759",
-                  borderRadius: 4,
-                  transition: "width 80ms linear",
+                  /* high level → success green, low → accent coral */
+                  background: level > 0.5
+                    ? "var(--color-score-green)"
+                    : "var(--color-record-active)",
                 }}
               />
             </div>

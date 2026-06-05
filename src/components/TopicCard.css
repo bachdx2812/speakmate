@@ -1,31 +1,37 @@
 .topic-card {
   padding: var(--sp-5) var(--sp-6);
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--color-accent);
+  background: var(--color-accent-subtle);  /* accentSoft warm fill */
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
+  box-shadow: var(--shadow-sm);
 }
 
+/* label-sm: uppercase Inter */
 .topic-card-label {
-  font-size: 10px;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.06em;
   color: var(--color-accent);
 }
 
+/* h2 role: Newsreader heading */
 .topic-card-sentence {
+  font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text-primary);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .topic-card-hint {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
   font-style: italic;
 }

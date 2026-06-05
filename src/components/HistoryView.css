@@ -6,15 +6,18 @@
   width: 100%;
 }
 
+/* h1 role: Newsreader heading */
 .history-title {
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
   color: var(--color-text-primary);
-  letter-spacing: -0.3px;
+  letter-spacing: -0.02em;
 }
 
 .history-loading {
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
   color: var(--color-text-tertiary);
   text-align: center;
   padding: var(--sp-10);
@@ -26,20 +29,22 @@
   text-align: center;
   background: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 1px dashed var(--color-border-strong);
+  border: 1px dashed var(--color-border);
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
 }
 
 .history-empty-text {
+  font-family: var(--font-body);
   font-size: 16px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
 
 .history-empty-sub {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   color: var(--color-text-tertiary);
 }
 
@@ -60,15 +65,17 @@
   padding: var(--sp-3) var(--sp-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   text-align: left;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .history-row:hover {
-  background: var(--color-surface-raised);
-  border-color: var(--color-border-strong);
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
 }
 
 .history-row-left {
@@ -91,7 +98,8 @@
 }
 
 .history-row-topic {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-primary);
   white-space: nowrap;
@@ -100,20 +108,22 @@
 }
 
 .history-row-date {
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 
-/* Score badge */
+/* Score badge — pill chips */
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 40px;
-  padding: 2px var(--sp-2);
+  padding: 3px var(--sp-2);
   border-radius: var(--radius-full);
+  font-family: var(--font-display);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -123,7 +133,7 @@
 }
 
 .badge--amber {
-  background: rgba(245, 158, 11, 0.12);
+  background: var(--color-accent-subtle);
   color: var(--color-score-amber);
 }
 
@@ -145,12 +155,14 @@
 }
 
 .history-detail-date {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   color: var(--color-text-secondary);
 }
 
 .history-detail-lang,
 .history-detail-level {
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-tertiary);
@@ -158,8 +170,9 @@
 }
 
 .history-detail-topic {
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
   color: var(--color-text-primary);
-  line-height: 1.5;
+  line-height: 1.4;
 }

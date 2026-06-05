@@ -10,8 +10,8 @@
 # values to paste below (version + sha256). Owner: bachdx2812.
 
 cask "speakmate" do
-  version "0.1.0"
-  sha256 "e701235c04d65cf96403caf56c6e4d81eb81698931caba07cd7f3de7a2b1264a"
+  version "0.2.0"
+  sha256 "9886ba03cb5fa8db5df5b425bf13f41a09fe8c7f3403cf81be405cadb4968d4f"
 
   url "https://github.com/bachdx2812/speakmate/releases/download/v#{version}/SpeakMate_#{version}_aarch64.dmg"
   name "SpeakMate"

@@ -25,12 +25,14 @@ interface PracticeViewProps {
   keyStatus: CredentialStatus | null;
   onToast: (kind: ToastKind, text: string) => void;
   onNavigateSettings: () => void;
+  onBack?: () => void;
 }
 
 export function PracticeView({
   keyStatus,
   onToast,
   onNavigateSettings,
+  onBack,
 }: PracticeViewProps) {
   const { settings, loading: settingsLoading, updateLanguage, updateLevel } =
     useSettings();
@@ -129,6 +131,7 @@ export function PracticeView({
     setSaving(true);
     try {
       await saveAttempt({
+        mode: "read_aloud",
         language: settings.targetLanguage,
         level: settings.level,
         topic: topic.topic,
@@ -155,6 +158,16 @@ export function PracticeView({
 
   return (
     <div className="practice-view">
+      {/* Back to Home header */}
+      {onBack && (
+        <div className="practice-header">
+          <button className="practice-back-btn" onClick={onBack}>
+            ← Home
+          </button>
+          <h2 className="practice-heading">Read Aloud</h2>
+        </div>
+      )}
+
       {/* Onboarding banner */}
       {keyStatus !== null && !keysReady && (
         <div className="practice-banner">

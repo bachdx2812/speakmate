@@ -1,5 +1,6 @@
 .word-colored {
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
   line-height: 1.7;
 }
 

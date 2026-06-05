@@ -1,0 +1,320 @@
+/* OnboardingView — full-screen overlay with centred modal */
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 24, 18, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: var(--sp-6);
+  backdrop-filter: blur(3px);
+}
+
+.onboarding-modal {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 480px;
+  padding: var(--sp-8) var(--sp-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  max-height: calc(100vh - var(--sp-12));
+  overflow-y: auto;
+}
+
+/* ── Stepper dots ───────────────────────────────────────────────────────── */
+.onboarding-stepper {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+.onboarding-step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  transition: background var(--transition-base), transform var(--transition-base);
+}
+
+.onboarding-step-dot--active {
+  background: var(--color-accent);
+  transform: scale(1.3);
+}
+
+.onboarding-step-dot--done {
+  background: var(--color-accent);
+  opacity: 0.4;
+}
+
+/* ── Body (content per step) ────────────────────────────────────────────── */
+.onboarding-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  align-items: center;
+  text-align: center;
+}
+
+.onboarding-icon {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.onboarding-heading {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.onboarding-desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+  max-width: 360px;
+}
+
+/* Feature list (welcome step) */
+.onboarding-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 300px;
+  text-align: left;
+}
+
+.onboarding-features li {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text-primary);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Fields ─────────────────────────────────────────────────────────────── */
+.onboarding-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: 100%;
+  text-align: left;
+}
+
+.onboarding-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.onboarding-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+
+.onboarding-input {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+
+.onboarding-input:focus {
+  border-color: var(--color-accent);
+  border-width: 1.5px;
+}
+
+.onboarding-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* ── Claude CLI status ──────────────────────────────────────────────────── */
+.onboarding-claude-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  width: 100%;
+  text-align: left;
+}
+
+.onboarding-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  margin-top: 5px;
+  background: var(--color-border-strong);
+}
+
+.onboarding-status-dot--ok {
+  background: var(--color-success);
+}
+
+.onboarding-status-dot--fail {
+  background: var(--color-danger);
+}
+
+.onboarding-status-text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* ── Microphone granted ─────────────────────────────────────────────────── */
+.onboarding-mic-granted {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-success-subtle);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.onboarding-mic-check {
+  font-size: 16px;
+}
+
+/* ── Language grid ──────────────────────────────────────────────────────── */
+.onboarding-lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.onboarding-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  text-align: left;
+}
+
+.onboarding-choice-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.onboarding-choice-btn--selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+}
+
+.onboarding-choice-flag {
+  font-size: 18px;
+}
+
+/* ── Level list ─────────────────────────────────────────────────────────── */
+.onboarding-level-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.onboarding-level-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.onboarding-level-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.onboarding-level-btn--selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.onboarding-level-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.onboarding-level-btn--selected .onboarding-level-name {
+  color: var(--color-accent);
+}
+
+.onboarding-level-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+/* ── Actions row ────────────────────────────────────────────────────────── */
+.onboarding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-top: var(--sp-2);
+}
+
+.onboarding-btn {
+  min-width: 160px;
+}
+
+.onboarding-skip-btn {
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-btn);
+  transition: color var(--transition-fast);
+}
+
+.onboarding-skip-btn:hover {
+  color: var(--color-text-secondary);
+}

@@ -24,7 +24,8 @@
 }
 
 .nav-logo-text {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 17px;
   font-weight: 600;
   color: var(--color-text-primary);
   letter-spacing: -0.2px;
@@ -43,10 +44,11 @@
   align-items: center;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full); /* pill for active/hover */
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
   transition: background var(--transition-fast), color var(--transition-fast);
   text-align: left;
@@ -57,6 +59,7 @@
   color: var(--color-text-primary);
 }
 
+/* Active: accentSoft pill + coral text */
 .nav-item--active {
   background: var(--color-accent-subtle);
   color: var(--color-accent);

@@ -1,12 +1,13 @@
 /// CRUD operations for the `attempts` table.
 use crate::error::{AppError, AppResult};
-use crate::models::{Attempt, Feedback, PronScores, ScoreResult};
-use chrono::Utc;
+use crate::models::{Attempt, DailyStat, Feedback, LanguageStat, PronScores, ScoreResult, Stats};
+use chrono::{Duration, NaiveDate, Utc};
 use rusqlite::{params, Connection};
 
 /// Insert a new attempt and return its auto-generated id.
 pub fn insert(
     conn: &Connection,
+    mode: &str,
     language: &str,
     level: &str,
     topic: &str,
@@ -20,8 +21,8 @@ pub fn insert(
 
     conn.execute(
         "INSERT INTO attempts
-             (created_at, language, level, topic, transcript, pron_json, feedback_json, combined)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+             (created_at, language, level, topic, transcript, pron_json, feedback_json, combined, mode)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             created_at,
             language,
@@ -31,6 +32,7 @@ pub fn insert(
             pron_json,
             feedback_json,
             result.combined,
+            mode,
         ],
     )
     .map_err(|e| AppError::Db(format!("insert attempt: {e}")))?;
@@ -43,7 +45,7 @@ pub fn list(conn: &Connection, limit: i64) -> AppResult<Vec<Attempt>> {
     let mut stmt = conn
         .prepare(
             "SELECT id, created_at, language, level, topic, transcript,
-                    pron_json, feedback_json, combined
+                    pron_json, feedback_json, combined, mode
              FROM attempts
              ORDER BY id DESC
              LIMIT ?1",
@@ -63,7 +65,7 @@ pub fn get(conn: &Connection, id: i64) -> AppResult<Attempt> {
     let mut stmt = conn
         .prepare(
             "SELECT id, created_at, language, level, topic, transcript,
-                    pron_json, feedback_json, combined
+                    pron_json, feedback_json, combined, mode
              FROM attempts
              WHERE id = ?1",
         )
@@ -79,6 +81,8 @@ pub fn get(conn: &Connection, id: i64) -> AppResult<Attempt> {
 }
 
 /// Map a rusqlite row to an `Attempt`, deserialising the JSON blobs.
+/// Column order: 0=id, 1=created_at, 2=language, 3=level, 4=topic, 5=transcript,
+///               6=pron_json, 7=feedback_json, 8=combined, 9=mode
 fn row_to_attempt(row: &rusqlite::Row<'_>) -> rusqlite::Result<Attempt> {
     let pron_json: String = row.get(6)?;
     let feedback_json: String = row.get(7)?;
@@ -110,7 +114,129 @@ fn row_to_attempt(row: &rusqlite::Row<'_>) -> rusqlite::Result<Attempt> {
         pron,
         feedback,
         combined: row.get(8)?,
+        mode: row.get(9)?,
     })
+}
+
+/// Compute aggregate statistics across all attempts.
+pub fn stats(conn: &Connection) -> AppResult<Stats> {
+    // ── totals ────────────────────────────────────────────────────────────────
+    let (total_attempts, avg_score, best_score, practiced_days) = conn
+        .query_row(
+            "SELECT COUNT(*), AVG(combined), MAX(combined), COUNT(DISTINCT date(created_at))
+             FROM attempts",
+            [],
+            |row| {
+                let count: i64 = row.get(0)?;
+                // AVG/MAX return NULL when the table is empty — default to 0.0.
+                let avg: f64 = row.get::<_, Option<f64>>(1)?.unwrap_or(0.0);
+                let best: f64 = row.get::<_, Option<f64>>(2)?.unwrap_or(0.0);
+                let days: i64 = row.get(3)?;
+                Ok((count, avg, best, days))
+            },
+        )
+        .map_err(|e| AppError::Db(format!("stats totals: {e}")))?;
+
+    // ── by language ───────────────────────────────────────────────────────────
+    let mut lang_stmt = conn
+        .prepare(
+            "SELECT language, COUNT(*), AVG(combined)
+             FROM attempts
+             GROUP BY language",
+        )
+        .map_err(|e| AppError::Db(format!("prepare by_language: {e}")))?;
+
+    let by_language = lang_stmt
+        .query_map([], |row| {
+            Ok(LanguageStat {
+                language: row.get(0)?,
+                attempts: row.get(1)?,
+                avg_score: row.get::<_, Option<f64>>(2)?.unwrap_or(0.0),
+            })
+        })
+        .map_err(|e| AppError::Db(format!("query by_language: {e}")))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| AppError::Db(format!("collect by_language: {e}")))?;
+
+    // ── daily breakdown ───────────────────────────────────────────────────────
+    let mut daily_stmt = conn
+        .prepare(
+            "SELECT date(created_at) d, COUNT(*) c, AVG(combined) a
+             FROM attempts
+             GROUP BY d
+             ORDER BY d",
+        )
+        .map_err(|e| AppError::Db(format!("prepare daily: {e}")))?;
+
+    let daily = daily_stmt
+        .query_map([], |row| {
+            Ok(DailyStat {
+                date: row.get(0)?,
+                count: row.get(1)?,
+                avg_score: row.get::<_, Option<f64>>(2)?.unwrap_or(0.0),
+            })
+        })
+        .map_err(|e| AppError::Db(format!("query daily: {e}")))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| AppError::Db(format!("collect daily: {e}")))?;
+
+    // ── streak calculation ────────────────────────────────────────────────────
+    // Walk the distinct practiced days in descending order (newest first).
+    // The streak counts consecutive calendar days ending at the most-recent day,
+    // but only if that day is today or yesterday. Otherwise the streak is 0.
+    let streak_days = compute_streak(&daily);
+
+    Ok(Stats {
+        streak_days,
+        total_attempts,
+        practiced_days,
+        avg_score,
+        best_score,
+        by_language,
+        daily,
+    })
+}
+
+/// Compute the current streak from a chronologically-ascending `daily` slice.
+/// Returns 0 when there are no practiced days or the most-recent day is older
+/// than yesterday.
+fn compute_streak(daily: &[DailyStat]) -> i64 {
+    if daily.is_empty() {
+        return 0;
+    }
+
+    let today = Utc::now().date_naive();
+
+    // Collect the parsed dates in descending order (daily is ascending from DB).
+    let mut dates: Vec<NaiveDate> = daily
+        .iter()
+        .filter_map(|d| NaiveDate::parse_from_str(&d.date, "%Y-%m-%d").ok())
+        .collect();
+    dates.sort_unstable_by(|a, b| b.cmp(a)); // descending
+
+    let most_recent = match dates.first() {
+        Some(d) => *d,
+        None => return 0,
+    };
+
+    // Streak only active if the most-recent practice was today or yesterday.
+    if most_recent < today - Duration::days(1) {
+        return 0;
+    }
+
+    // Walk descending: each successive date must be exactly 1 day before the previous.
+    let mut streak: i64 = 1;
+    for window in dates.windows(2) {
+        let newer = window[0];
+        let older = window[1];
+        if newer - older == Duration::days(1) {
+            streak += 1;
+        } else {
+            break;
+        }
+    }
+
+    streak
 }
 
 #[cfg(test)]
@@ -162,11 +288,12 @@ mod tests {
         let (_dir, conn) = temp_conn();
         let result = sample_result();
 
-        let id = insert(&conn, "en-US", "intermediate", "Describe your hobby", &result).unwrap();
+        let id = insert(&conn, "read_aloud", "en-US", "intermediate", "Describe your hobby", &result).unwrap();
         assert!(id > 0, "expected positive id");
 
         let attempt = get(&conn, id).unwrap();
         assert_eq!(attempt.id, id);
+        assert_eq!(attempt.mode, "read_aloud");
         assert_eq!(attempt.language, "en-US");
         assert_eq!(attempt.level, "intermediate");
         assert_eq!(attempt.topic, "Describe your hobby");
@@ -187,7 +314,7 @@ mod tests {
         for i in 0..3 {
             let mut r = result.clone();
             r.combined = i as f64 * 10.0;
-            insert(&conn, "en-US", "beginner", &format!("topic {i}"), &r).unwrap();
+            insert(&conn, "read_aloud", "en-US", "beginner", &format!("topic {i}"), &r).unwrap();
         }
 
         let rows = list(&conn, 10).unwrap();
@@ -202,7 +329,7 @@ mod tests {
         let result = sample_result();
 
         for _ in 0..5 {
-            insert(&conn, "en-US", "advanced", "topic", &result).unwrap();
+            insert(&conn, "read_aloud", "en-US", "advanced", "topic", &result).unwrap();
         }
 
         let rows = list(&conn, 3).unwrap();
@@ -224,9 +351,74 @@ mod tests {
         result.pron.prosody = None;
         result.pron.completeness = None;
 
-        let id = insert(&conn, "ja-JP", "beginner", "お気に入りの食べ物は？", &result).unwrap();
+        let id = insert(&conn, "read_aloud", "ja-JP", "beginner", "お気に入りの食べ物は？", &result).unwrap();
         let attempt = get(&conn, id).unwrap();
         assert!(attempt.pron.prosody.is_none());
         assert!(attempt.pron.completeness.is_none());
+    }
+
+    #[test]
+    fn mode_field_persists() {
+        let (_dir, conn) = temp_conn();
+        let result = sample_result();
+
+        let id = insert(&conn, "shadowing", "en-US", "beginner", "Repeat after me", &result).unwrap();
+        let attempt = get(&conn, id).unwrap();
+        assert_eq!(attempt.mode, "shadowing");
+    }
+
+    #[test]
+    fn stats_empty_db() {
+        let (_dir, conn) = temp_conn();
+        let s = stats(&conn).unwrap();
+        assert_eq!(s.total_attempts, 0);
+        assert_eq!(s.practiced_days, 0);
+        assert!((s.avg_score - 0.0).abs() < 1e-6);
+        assert!((s.best_score - 0.0).abs() < 1e-6);
+        assert_eq!(s.streak_days, 0);
+        assert!(s.by_language.is_empty());
+        assert!(s.daily.is_empty());
+    }
+
+    #[test]
+    fn stats_aggregates() {
+        let (_dir, conn) = temp_conn();
+        let mut r = sample_result();
+
+        // Insert 3 attempts for en-US and 2 for ja-JP with known combined values.
+        for combined in [60.0f64, 80.0, 100.0] {
+            r.combined = combined;
+            insert(&conn, "read_aloud", "en-US", "intermediate", "topic", &r).unwrap();
+        }
+        for combined in [70.0f64, 90.0] {
+            r.combined = combined;
+            insert(&conn, "free_speech", "ja-JP", "beginner", "topic", &r).unwrap();
+        }
+
+        let s = stats(&conn).unwrap();
+
+        assert_eq!(s.total_attempts, 5);
+        // All inserts happen in a single second → 1 practiced day.
+        assert_eq!(s.practiced_days, 1);
+        // avg of [60,80,100,70,90] = 400/5 = 80.0
+        assert!((s.avg_score - 80.0).abs() < 1e-6, "avg_score={}", s.avg_score);
+        assert!((s.best_score - 100.0).abs() < 1e-6, "best_score={}", s.best_score);
+
+        // Two distinct languages.
+        assert_eq!(s.by_language.len(), 2);
+
+        let en = s.by_language.iter().find(|l| l.language == "en-US").unwrap();
+        assert_eq!(en.attempts, 3);
+        assert!((en.avg_score - 80.0).abs() < 1e-6);
+
+        let ja = s.by_language.iter().find(|l| l.language == "ja-JP").unwrap();
+        assert_eq!(ja.attempts, 2);
+        assert!((ja.avg_score - 80.0).abs() < 1e-6);
+
+        // Daily should have at least one entry.
+        assert!(!s.daily.is_empty());
+
+        // Streak is either 0 or 1 depending on the current clock; just verify it's non-negative.
+        assert!(s.streak_days >= 0);
     }
 }

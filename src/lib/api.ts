@@ -10,6 +10,11 @@ import type {
   Attempt,
   Language,
   Level,
+  Mode,
+  Stats,
+  RoleplayMessage,
+  RoleplayOpen,
+  RoleplayReply,
 } from "../types";
 
 // --- Settings & credentials ---
@@ -56,14 +61,47 @@ export const score = (args: {
   wavBase64: string;
 }): Promise<ScoreResult> => invoke("score", args);
 
+// --- Free-speech mode: open topic + unscripted Azure scoring + Claude grammar ---
+
+export const generateFreeTopic = (
+  language: Language,
+  level: Level
+): Promise<Topic> => invoke("generate_free_topic", { language, level });
+
+// Unscripted assessment (no reference) + Claude grammar feedback. feedback is non-null here.
+export const scoreFree = (args: {
+  language: Language;
+  level: Level;
+  topic: string;
+  wavBase64: string;
+}): Promise<ScoreResult> => invoke("score_free", args);
+
+// --- Roleplay mode: AI opens, then each user turn is scored + AI replies ---
+
+export const roleplayOpen = (
+  language: Language,
+  level: Level
+): Promise<RoleplayOpen> => invoke("roleplay_open", { language, level });
+
+export const roleplayRespond = (args: {
+  language: Language;
+  level: Level;
+  history: RoleplayMessage[];
+  wavBase64: string;
+}): Promise<RoleplayReply> => invoke("roleplay_respond", args);
+
 // --- History ---
 
 export const saveAttempt = (args: {
+  mode: Mode;
   language: Language;
   level: Level;
   topic: string;
   result: ScoreResult;
 }): Promise<number> => invoke("save_attempt", args);
+
+// Aggregate progress stats computed from saved attempts.
+export const getStats = (): Promise<Stats> => invoke("get_stats");
 
 export const listAttempts = (limit: number): Promise<Attempt[]> =>
   invoke("list_attempts", { limit });

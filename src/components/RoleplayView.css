@@ -1,0 +1,268 @@
+/* RoleplayView — chat-style conversation mode, Oumu warm-coral design */
+
+.roleplay-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 680px;
+  width: 100%;
+  /* Fill available height so the chat area can scroll */
+  min-height: 0;
+  flex: 1;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.roleplay-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.roleplay-back-btn {
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-btn);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.roleplay-back-btn:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.roleplay-heading {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+
+.roleplay-end-btn {
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-btn);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.roleplay-end-btn:hover:not(:disabled) {
+  background: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.roleplay-end-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Keys banner ────────────────────────────────────────────────────────── */
+.roleplay-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--color-warning);
+  color: #fff;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.roleplay-banner-btn {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  flex-shrink: 0;
+  font-size: 13px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-btn);
+  min-height: unset;
+}
+
+.roleplay-banner-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* ── Setup (pre-start) ──────────────────────────────────────────────────── */
+.roleplay-setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-8) var(--sp-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.roleplay-selectors {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.roleplay-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.roleplay-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+
+.roleplay-select {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 160px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239F9690' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.roleplay-select:focus {
+  border-color: var(--color-accent);
+  border-width: 1.5px;
+}
+
+.roleplay-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.roleplay-start-btn {
+  min-width: 180px;
+}
+
+.roleplay-setup-hint {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+/* ── Global btn styles (used if not already in App.css) ─────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--radius-btn);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 38px;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-border);
+}
+
+/* ── Scenario banner ─────────────────────────────────────────────────────── */
+.roleplay-scenario-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-accent-subtle);
+  border: 1px solid rgba(211, 104, 84, 0.2);
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.roleplay-scenario-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.roleplay-scenario-text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+}
+
+/* ── Chat area ───────────────────────────────────────────────────────────── */
+.roleplay-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-1);
+  /* Enough bottom padding so the last bubble isn't flush with the record row */
+  padding-bottom: var(--sp-4);
+  min-height: 200px;
+}
+
+/* ── Record row ──────────────────────────────────────────────────────────── */
+.roleplay-record-row {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-3) 0 var(--sp-2);
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}

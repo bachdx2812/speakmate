@@ -21,22 +21,26 @@
   gap: 1px;
 }
 
+/* Score number: Newsreader display serif */
 .score-ring-value {
-  font-size: 26px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -1px;
+  letter-spacing: -0.03em;
 }
 
 .score-ring-label {
-  font-size: 10px;
+  font-family: var(--font-body);
+  font-size: 11px;
   font-weight: 500;
   color: var(--color-text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.06em;
 }
 
 .score-ring-delta {
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
 }

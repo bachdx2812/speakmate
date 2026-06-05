@@ -1,5 +1,6 @@
 .diff-text {
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
   line-height: 1.7;
   color: var(--color-text-primary);
 }
@@ -8,6 +9,7 @@
   color: var(--color-text-primary);
 }
 
+/* Added / corrected words: success green with soft fill */
 .diff-added {
   color: var(--color-score-green);
   background: var(--color-success-subtle);
@@ -16,6 +18,7 @@
   font-weight: 500;
 }
 
+/* Removed / original wrong words: error red strikethrough */
 .diff-removed {
   color: var(--color-score-red);
   text-decoration: line-through;

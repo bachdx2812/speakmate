@@ -6,7 +6,40 @@
   width: 100%;
 }
 
-/* Onboarding banner */
+/* Back-to-Home header */
+.practice-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.practice-back-btn {
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-btn);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.practice-back-btn:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.practice-heading {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+/* Onboarding banner — warm amber tone, not cold blue */
 .practice-banner {
   display: flex;
   align-items: center;
@@ -15,8 +48,9 @@
   padding: var(--sp-3) var(--sp-5);
   background: var(--color-warning);
   color: #fff;
-  border-radius: var(--radius-md);
-  font-size: 13px;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -24,8 +58,10 @@
   background: rgba(255, 255, 255, 0.25);
   color: #fff;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
   padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-btn);
+  min-height: unset;
 }
 
 .practice-banner-btn:hover {
@@ -53,36 +89,40 @@
   gap: var(--sp-1);
 }
 
+/* label-sm role */
 .practice-label {
+  font-family: var(--font-body);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em;
   color: var(--color-text-tertiary);
 }
 
 .practice-select {
   padding: var(--sp-2) var(--sp-3);
   background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
   min-width: 160px;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239F9690' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 30px;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .practice-select:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-subtle);
+  border-width: 1.5px;
+  box-shadow: none;
 }
 
 .practice-select:disabled {
@@ -96,11 +136,12 @@
   text-align: center;
   background: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 1px dashed var(--color-border-strong);
+  border: 1px dashed var(--color-border);
 }
 
 .practice-empty-text {
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
   color: var(--color-text-tertiary);
 }
 

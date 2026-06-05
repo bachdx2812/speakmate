@@ -94,8 +94,68 @@ pub struct ScoreResult {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct LanguageStat {
+    pub language: String,
+    pub attempts: i64,
+    pub avg_score: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyStat {
+    pub date: String,
+    pub count: i64,
+    pub avg_score: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Stats {
+    pub streak_days: i64,
+    pub total_attempts: i64,
+    pub practiced_days: i64,
+    pub avg_score: f64,
+    pub best_score: f64,
+    pub by_language: Vec<LanguageStat>,
+    pub daily: Vec<DailyStat>,
+}
+
+// ── roleplay mode ──────────────────────────────────────────────────────────
+
+/// One turn in a roleplay conversation. `role` is "ai" or "user".
+/// Fields are lowercase so no rename needed; outer struct still uses camelCase.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoleplayMessage {
+    pub role: String,
+    pub text: String,
+}
+
+/// Returned by `roleplay_open`: the scenario context plus the AI's opening line.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoleplayOpen {
+    pub scenario: String,
+    pub ai_line: String,
+    pub ai_audio_base64: String,
+}
+
+/// Returned by `roleplay_respond`: the learner's transcript + scores, and the AI's reply.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoleplayReply {
+    pub user_transcript: String,
+    pub pron: PronScores,
+    pub ai_line: String,
+    pub ai_audio_base64: String,
+}
+
+// ── attempt history ────────────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Attempt {
     pub id: i64,
+    pub mode: String,
     pub created_at: String,
     pub language: String,
     pub level: String,

@@ -22,13 +22,18 @@ pub fn run() {
             commands::save_credentials,
             commands::request_microphone_permission,
             commands::generate_topic,
+            commands::generate_free_topic,
             commands::synthesize_sentence,
             commands::start_recording,
             commands::stop_recording,
             commands::score,
+            commands::score_free,
+            commands::roleplay_open,
+            commands::roleplay_respond,
             commands::save_attempt,
             commands::list_attempts,
             commands::get_attempt,
+            commands::get_stats,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

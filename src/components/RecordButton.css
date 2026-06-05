@@ -43,21 +43,21 @@
   cursor: not-allowed;
 }
 
-/* Idle state */
+/* Idle state — coral */
 .record-btn--idle {
   background: var(--color-record-idle);
-  box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+  box-shadow: 0 4px 16px rgba(211, 104, 84, 0.35);
 }
 
 .record-btn--idle:hover:not(:disabled) {
   transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(255, 59, 48, 0.45);
+  box-shadow: 0 6px 20px rgba(211, 104, 84, 0.45);
 }
 
-/* Recording state — pulsing ring */
+/* Recording state — pulsing coral ring */
 .record-btn--recording {
   background: var(--color-record-active);
-  box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5);
+  box-shadow: 0 0 0 0 rgba(211, 104, 84, 0.5);
   animation: record-pulse 1.4s ease-in-out infinite;
 }
 
@@ -96,7 +96,8 @@
 }
 
 .record-status-text {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
@@ -108,20 +109,37 @@
 }
 
 .record-status-remaining {
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 12px;
   color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
+/* Microphone level meter */
+.record-meter {
+  width: 200px;
+  height: 8px;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.record-meter-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transition: width 80ms linear;
+}
+
 @keyframes record-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5);
+    box-shadow: 0 0 0 0 rgba(211, 104, 84, 0.5);
   }
   70% {
-    box-shadow: 0 0 0 14px rgba(255, 59, 48, 0);
+    box-shadow: 0 0 0 14px rgba(211, 104, 84, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+    box-shadow: 0 0 0 0 rgba(211, 104, 84, 0);
   }
 }
 

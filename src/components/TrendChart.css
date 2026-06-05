@@ -15,15 +15,19 @@
   justify-content: space-between;
 }
 
+/* label-sm role */
 .trend-chart-title {
+  font-family: var(--font-body);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.06em;
   color: var(--color-text-tertiary);
 }
 
+/* Latest score: Newsreader display */
 .trend-chart-latest {
-  font-size: 13px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
 }
