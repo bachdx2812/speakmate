@@ -11,7 +11,7 @@
 
 cask "speakmate" do
   version "0.1.0"
-  sha256 "eb0cd46bfcf3b995c56f69fbb0d6e8cd6328b93d73c3bd4ccb79ca75204f0ac2"
+  sha256 "e701235c04d65cf96403caf56c6e4d81eb81698931caba07cd7f3de7a2b1264a"
 
   url "https://github.com/bachdx2812/speakmate/releases/download/v#{version}/SpeakMate_#{version}_aarch64.dmg"
   name "SpeakMate"
