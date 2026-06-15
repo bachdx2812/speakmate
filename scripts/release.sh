@@ -31,9 +31,9 @@ fi
 SHA="$(shasum -a 256 "$DMG" | awk '{print $1}')"
 echo
 echo "==> Built: $DMG"
-echo "==> Paste into homebrew/Casks/speakmate.rb:"
+echo "==> Update Casks/speakmate.rb in the bachdx2812/homebrew-tap repo:"
 echo "      version \"${VERSION}\""
 echo "      sha256 \"${SHA}\""
 echo
 echo "Then: upload \"$DMG\" to a GitHub release tagged v${VERSION},"
-echo "and push the updated cask to your homebrew-speakmate tap."
+echo "and push the updated cask to bachdx2812/homebrew-tap (Casks/speakmate.rb)."

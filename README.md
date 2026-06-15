@@ -31,13 +31,12 @@ SpeakMate uses your **own** cloud keys — nothing is shared through a server, s
 ## Install (Homebrew)
 
 ```sh
-brew tap bachdx2812/speakmate
-brew install --cask speakmate
+brew install --cask bachdx2812/tap/speakmate
 ```
 
 > New Homebrew may warn that the tap isn't "trusted" (it's a personal tap). If the install stops, run:
 > ```sh
-> HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew install --cask speakmate
+> HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew install --cask bachdx2812/tap/speakmate
 > ```
 
 Update later with `brew upgrade --cask speakmate`. Uninstall with `brew uninstall --cask speakmate`.
